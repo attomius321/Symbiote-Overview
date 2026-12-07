@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symbiote Overview</title>
+  <link rel="stylesheet" href="/vendor/xterm.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Symbiote Overview</span>
+    </div>
+    <div class="scan" id="scan" aria-live="polite"></div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost" id="rescan">Read logs now</button>
+      <button type="button" class="btn primary" id="new-agent">New agent <kbd>N</kbd></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="kpis" aria-label="Cost so far">
+      <article class="tile hero">
+        <h2 class="tile-label">Today</h2>
+        <p class="tile-value" id="kpi-today">–</p>
+        <p class="tile-sub" id="kpi-today-sub"></p>
+      </article>
+      <article class="tile">
+        <h2 class="tile-label">Last 7 days</h2>
+        <p class="tile-value" id="kpi-7">–</p>
+        <p class="tile-sub" id="kpi-7-sub"></p>
+      </article>
+      <article class="tile">
+        <h2 class="tile-label">This month</h2>
+        <p class="tile-value" id="kpi-month">–</p>
+        <p class="tile-sub" id="kpi-month-sub"></p>
+      </article>
+      <article class="tile">
+        <h2 class="tile-label">All recorded</h2>
+        <p class="tile-value" id="kpi-all">–</p>
+        <p class="tile-sub" id="kpi-all-sub"></p>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="card-head">
+        <div>
+          <h2 id="chart-title">Cost per day</h2>
+          <p class="muted small">What the same use would cost on the Claude API, last 30 days. Select a day to see its sessions.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Show as">
+          <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+          <button type="button" data-view="table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"></div>
+      <div class="table-wrap" id="day-table" hidden></div>
+    </section>
+
+    <section class="card" aria-labelledby="sessions-title">
+      <div class="card-head">
+        <div>
+          <h2 id="sessions-title">Sessions</h2>
+          <p class="muted small" id="sessions-caption">Claude Code sessions, most recent first.</p>
+        </div>
+        <div class="card-tools">
+          <button type="button" class="chip" id="clear-day" hidden></button>
+          <input type="search" id="search" placeholder="Filter by title, folder or branch" aria-label="Filter sessions">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="sessions" id="sessions">
+          <thead>
+            <tr>
+              <th scope="col">Session</th>
+              <th scope="col">Models</th>
+              <th scope="col" class="num">Input</th>
+              <th scope="col" class="num">Output</th>
+              <th scope="col" class="num" id="cost-col">Cost</th>
+              <th scope="col">Last active</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="more"><button type="button" class="btn ghost" id="more" hidden>Show more</button></div>
+    </section>
+
+    <p class="footnote muted small" id="footnote"></p>
+  </main>
+
+  <section class="dock" id="dock" hidden aria-label="Agent terminals">
+    <div class="dock-grip" id="dock-grip" title="Drag to resize"></div>
+    <div class="dock-bar">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <button type="button" class="btn ghost small" id="dock-toggle" aria-expanded="true">Hide</button>
+    </div>
+    <div class="dock-body" id="dock-body"></div>
+  </section>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form method="dialog" id="new-form">
+      <h2 id="new-title">New agent</h2>
+      <label class="field">
+        <span>Agent</span>
+        <select name="profile" id="new-profile" required></select>
+      </label>
+      <label class="field">
+        <span>Folder</span>
+        <input name="cwd" id="new-cwd" list="folders" required autocomplete="off" spellcheck="false" placeholder="/home/you/projects/app">
+        <datalist id="folders"></datalist>
+      </label>
+      <fieldset class="field">
+        <legend>Open in</legend>
+        <label class="radio"><input type="radio" name="where" value="page" checked> This page</label>
+        <label class="radio" id="external-option"><input type="radio" name="where" value="external"> <span id="external-label">A separate window</span></label>
+      </fieldset>
+      <p class="form-error" id="new-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" value="cancel" id="new-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="new-submit">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
